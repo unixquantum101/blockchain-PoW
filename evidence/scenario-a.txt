@@ -1,0 +1,64 @@
+
+==============================================================================
+SCENARIO A: Mine and add three valid blocks
+==============================================================================
+
+--- Starting balances (genesis block)
+  Node 1 | height 0 | work 0 | latest hash db62d6eba0a2...
+    balances: {Customer A=1000, Customer B=500, Merchant C=200}
+  Node 2 | height 0 | work 0 | latest hash db62d6eba0a2...
+    balances: {Customer A=1000, Customer B=500, Merchant C=200}
+  Node 3 | height 0 | work 0 | latest hash db62d6eba0a2...
+    balances: {Customer A=1000, Customer B=500, Merchant C=200}
+
+--- Block 1: one normal payment
+  TX-1: Customer A -> Customer B, 100 units  =>  ACCEPTED: payment is valid
+  Miner X mined block 1
+    difficulty : 3
+    nonce      : 1297
+    attempts   : 1,298
+    time       : 11.10 ms
+    previous   : db62d6eba0a287ad76fa6f86abd91bed02ff986b440c0206a49a7286a344361a
+    hash       : 000b7322bcedfb504b73fc1ed64dedc86419840e5c84c128389de653822ebb18
+    Node 1 ACCEPTED: block 1: hash, link, proof of work and payments are valid
+    Node 2 ACCEPTED: block 1: hash, link, proof of work and payments are valid
+    Node 3 ACCEPTED: block 1: hash, link, proof of work and payments are valid
+
+--- Block 2: a valid payment, and three payments that must be rejected
+  TX-2: Customer B -> Merchant C, 250 units  =>  ACCEPTED: payment is valid
+  TX-1: Customer A -> Customer B, 100 units  =>  REJECTED: transaction TX-1 was already applied
+  TX-3: Merchant C -> Customer A, 9999 units  =>  REJECTED: insufficient balance: Merchant C has 450 units but wants to send 9999
+  TX-4: Customer A -> Customer B, -5 units  =>  REJECTED: amount must be between 1 and 1000000000
+  Miner Y mined block 2
+    difficulty : 3
+    nonce      : 9625
+    attempts   : 9,626
+    time       : 26.91 ms
+    previous   : 000b7322bcedfb504b73fc1ed64dedc86419840e5c84c128389de653822ebb18
+    hash       : 0006c9b4a34e45b5b36370a0e204760cc9d04db60cf9d353af1f766d60786a34
+    Node 1 ACCEPTED: block 2: hash, link, proof of work and payments are valid
+    Node 2 ACCEPTED: block 2: hash, link, proof of work and payments are valid
+    Node 3 ACCEPTED: block 2: hash, link, proof of work and payments are valid
+
+--- Block 3: two payments in one block
+  TX-5: Customer A -> Merchant C, 75 units  =>  ACCEPTED: payment is valid
+  TX-6: Merchant C -> Customer B, 25 units  =>  ACCEPTED: payment is valid
+  Miner X mined block 3
+    difficulty : 3
+    nonce      : 3277
+    attempts   : 3,278
+    time       : 3.52 ms
+    previous   : 0006c9b4a34e45b5b36370a0e204760cc9d04db60cf9d353af1f766d60786a34
+    hash       : 000a3aeb1208cf1e2bde3fcac93f81f6bc7b78a790614ffce11a8eaa63c9ea45
+    Node 1 ACCEPTED: block 3: hash, link, proof of work and payments are valid
+    Node 2 ACCEPTED: block 3: hash, link, proof of work and payments are valid
+    Node 3 ACCEPTED: block 3: hash, link, proof of work and payments are valid
+
+--- Final state: all nodes must be the same
+  Node 1 | height 3 | work 12,288 | latest hash 000a3aeb1208...
+    balances: {Customer A=825, Customer B=375, Merchant C=500, Miner X=20, Miner Y=10}
+  Node 2 | height 3 | work 12,288 | latest hash 000a3aeb1208...
+    balances: {Customer A=825, Customer B=375, Merchant C=500, Miner X=20, Miner Y=10}
+  Node 3 | height 3 | work 12,288 | latest hash 000a3aeb1208...
+    balances: {Customer A=825, Customer B=375, Merchant C=500, Miner X=20, Miner Y=10}
+  Integrity check: ACCEPTED: all 4 blocks are valid

@@ -1,0 +1,50 @@
+
+==============================================================================
+SCENARIO C: Change old data and detect it
+==============================================================================
+
+--- Build an honest chain with three blocks
+  TX-1: Customer A -> Customer B, 100 units  =>  ACCEPTED: payment is valid
+  Miner X mined block 1
+    difficulty : 3
+    nonce      : 8284
+    attempts   : 8,285
+    time       : 35.48 ms
+    previous   : db62d6eba0a287ad76fa6f86abd91bed02ff986b440c0206a49a7286a344361a
+    hash       : 0001060df9707df0ec0777c3ceb20f12dde0004a01f00824f990a269b6dc8c7d
+    Node 1 ACCEPTED: block 1: hash, link, proof of work and payments are valid
+  TX-2: Customer A -> Customer B, 100 units  =>  ACCEPTED: payment is valid
+  Miner X mined block 2
+    difficulty : 3
+    nonce      : 1484
+    attempts   : 1,485
+    time       : 5.21 ms
+    previous   : 0001060df9707df0ec0777c3ceb20f12dde0004a01f00824f990a269b6dc8c7d
+    hash       : 000d503e824d30dab5831a5b2cbedf8734553e03dd373c1d6d4a784a54094dae
+    Node 1 ACCEPTED: block 2: hash, link, proof of work and payments are valid
+  TX-3: Customer A -> Customer B, 100 units  =>  ACCEPTED: payment is valid
+  Miner X mined block 3
+    difficulty : 3
+    nonce      : 3192
+    attempts   : 3,193
+    time       : 6.39 ms
+    previous   : 000d503e824d30dab5831a5b2cbedf8734553e03dd373c1d6d4a784a54094dae
+    hash       : 000f54a911c0724df3fe4aaab3422e046c8fd8cff36a875318eecb975096103f
+    Node 1 ACCEPTED: block 3: hash, link, proof of work and payments are valid
+  Integrity check: ACCEPTED: all 4 blocks are valid
+
+--- Attack 1: change TX-1 in block 1 (was 100 to Customer B, now 700 to Merchant C)
+  Stored hash      : 0001060df9707df0ec0777c3ceb20f12dde0004a01f00824f990a269b6dc8c7d
+  Recalculated hash: 7e179c11b1f870069a81ceb3174d6cd648ae691e377d2d135c78f398830e40fc
+  Integrity check: REJECTED: block 1: content was changed, the recalculated hash does not match
+
+--- Attack 2: the attacker mines block 1 again
+  New hash of block 1: 00023d60c7f8a95b40a1f36c93f6d162f88a3e0bbd3d7885a6e0dc375047da07
+  Integrity check: REJECTED: block 2: previous-hash link is broken
+
+--- Attack 3: the attacker mines all later blocks again
+  Total attempts used by the attacker: 8,383
+  Integrity check: ACCEPTED: all 4 blocks are valid
+  The honest node receives the attacker's chain:
+    Node 1 REJECTED: work 12288 is not more than own work 12288, keep own chain
+  Redoing the work makes the chain valid, but it must also have MORE work to win.

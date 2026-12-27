@@ -1,0 +1,107 @@
+
+==============================================================================
+SCENARIO D: Two miners compete, and nodes choose a chain
+==============================================================================
+
+--- Part 1: live race between two threads (the winner can change in each run)
+  Miner X mined block 1
+    difficulty : 5
+    nonce      : 255704
+    attempts   : 255,705
+    time       : 163.08 ms
+    previous   : db62d6eba0a287ad76fa6f86abd91bed02ff986b440c0206a49a7286a344361a
+    hash       : 00000c776c2d6b813218443b612ebecd00686a1afcf26b718d74da54ae7884d5
+    Node 1 ACCEPTED: block 1: hash, link, proof of work and payments are valid
+  Miner Y lost the race and stopped.
+
+--- Part 2: both miners find a valid block 1 at almost the same time
+  TX-1: Customer A -> Customer B, 100 units  =>  ACCEPTED: payment is valid
+  Miner X mined block 1
+    difficulty : 3
+    nonce      : 1297
+    attempts   : 1,298
+    time       : 1.01 ms
+    previous   : db62d6eba0a287ad76fa6f86abd91bed02ff986b440c0206a49a7286a344361a
+    hash       : 000b7322bcedfb504b73fc1ed64dedc86419840e5c84c128389de653822ebb18
+    Node 1 ACCEPTED: block 1: hash, link, proof of work and payments are valid
+  Miner Y mined block 1
+    difficulty : 3
+    nonce      : 3216
+    attempts   : 3,217
+    time       : 1.09 ms
+    previous   : db62d6eba0a287ad76fa6f86abd91bed02ff986b440c0206a49a7286a344361a
+    hash       : 0001e156ddaccce855ff1a0976e754fdba6d8856cf74047d26bdf4c7b36b5a9b
+    Node 2 ACCEPTED: block 1: hash, link, proof of work and payments are valid
+  The nodes exchange chains. The work is equal, so each keeps the first one it saw:
+    Node 1 REJECTED: work 4096 is not more than own work 4096, keep own chain
+    Node 2 REJECTED: work 4096 is not more than own work 4096, keep own chain
+  Miner Y finds block 2 first, so its chain now has more work:
+  Miner Y mined block 2
+    difficulty : 3
+    nonce      : 21912
+    attempts   : 21,913
+    time       : 5.14 ms
+    previous   : 0001e156ddaccce855ff1a0976e754fdba6d8856cf74047d26bdf4c7b36b5a9b
+    hash       : 0008b9eabd0a46a35fc0968d44f1be4a4afddfe801f7b151e45ce6b3ec64f4fb
+    Node 2 ACCEPTED: block 2: hash, link, proof of work and payments are valid
+    Node 1 ACCEPTED: work 8192 is more than own work 4096, switch chain
+    Node 2 REJECTED: work 4096 is not more than own work 8192, keep own chain
+  Node 1 | height 2 | work 8,192 | latest hash 0008b9eabd0a...
+    balances: {Customer A=900, Customer B=600, Merchant C=200, Miner Y=20}
+  Node 2 | height 2 | work 8,192 | latest hash 0008b9eabd0a...
+    balances: {Customer A=900, Customer B=600, Merchant C=200, Miner Y=20}
+
+--- Part 3: a longer chain against a chain with more work
+  The network is split. TX-7 reaches only Node 1.
+  TX-7: Customer B -> Merchant C, 50 units  =>  ACCEPTED: payment is valid
+  Miner X mined block 1
+    difficulty : 3
+    nonce      : 3352
+    attempts   : 3,353
+    time       : 0.85 ms
+    previous   : db62d6eba0a287ad76fa6f86abd91bed02ff986b440c0206a49a7286a344361a
+    hash       : 00061f4499ab7a4c11730db84095906f6db82af0147e60504635082fc6624787
+    Node 1 ACCEPTED: block 1: hash, link, proof of work and payments are valid
+  Miner X mined block 2
+    difficulty : 3
+    nonce      : 3295
+    attempts   : 3,296
+    time       : 0.74 ms
+    previous   : 00061f4499ab7a4c11730db84095906f6db82af0147e60504635082fc6624787
+    hash       : 0003b6932bd47bd390b6a9e4f5b96eccae1e997a0339a9b8aabe2f6ddefb52ec
+    Node 1 ACCEPTED: block 2: hash, link, proof of work and payments are valid
+  Miner X mined block 3
+    difficulty : 3
+    nonce      : 8899
+    attempts   : 8,900
+    time       : 1.74 ms
+    previous   : 0003b6932bd47bd390b6a9e4f5b96eccae1e997a0339a9b8aabe2f6ddefb52ec
+    hash       : 000700f71a4e627c358b9e20a348accaa2d9c4a35953434fc740f0bbebf7fe58
+    Node 1 ACCEPTED: block 3: hash, link, proof of work and payments are valid
+  Miner Y mined block 1
+    difficulty : 4
+    nonce      : 17493
+    attempts   : 17,494
+    time       : 3.71 ms
+    previous   : db62d6eba0a287ad76fa6f86abd91bed02ff986b440c0206a49a7286a344361a
+    hash       : 0000f0f6f7418fb84dc4bbb50fb99b2d898a9a40cda5ad7bc1d84ba25c62123f
+    Node 2 ACCEPTED: block 1: hash, link, proof of work and payments are valid
+  Miner Y mined block 2
+    difficulty : 4
+    nonce      : 8948
+    attempts   : 8,949
+    time       : 1.87 ms
+    previous   : 0000f0f6f7418fb84dc4bbb50fb99b2d898a9a40cda5ad7bc1d84ba25c62123f
+    hash       : 000070be2ac965c5310b8a3448e19312368c322525dbca0fe755ebdb8847fd36
+    Node 2 ACCEPTED: block 2: hash, link, proof of work and payments are valid
+  Node 1: 3 blocks x 16^3 = 12,288 work
+  Node 2: 2 blocks x 16^4 = 131,072 work
+  The network is connected again:
+    Node 1 ACCEPTED: work 131072 is more than own work 12288, switch chain
+    Node 2 REJECTED: work 12288 is not more than own work 131072, keep own chain
+  Node 1 | height 2 | work 131,072 | latest hash 000070be2ac9...
+    balances: {Customer A=1000, Customer B=500, Merchant C=200, Miner Y=20}
+  Node 2 | height 2 | work 131,072 | latest hash 000070be2ac9...
+    balances: {Customer A=1000, Customer B=500, Merchant C=200, Miner Y=20}
+  TX-7 was in the losing chain. Waiting again on Node 1: [TX-7: Customer B -> Merchant C, 50 units]
+  A simple 'longest chain' rule would choose Node 1. We use the most work.

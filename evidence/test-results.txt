@@ -1,0 +1,127 @@
+
+T01  SHA-256 gives the published result  [PASS]
+  Input   : abc
+  Expected: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+  Actual  : ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+
+T02  Block hash follows the documented format  [PASS]
+  Input   : index|timestamp|previousHash|difficulty|transactionsHash|nonce
+  Expected: 00617918500d71da6d899c953e632223f4db9f2413fb80db14446661edfe55db
+  Actual  : 00617918500d71da6d899c953e632223f4db9f2413fb80db14446661edfe55db
+
+T03  Mined hash meets difficulty 4  [PASS]
+  Input   : first 4 characters of the hash
+  Expected: 0000
+  Actual  : 0000
+
+T04  Three blocks are mined and linked  [PASS]
+  Input   : genesis plus 3 mined blocks
+  Expected: ACCEPTED: all 4 blocks are valid
+  Actual  : ACCEPTED: all 4 blocks are valid
+
+T05  Valid payment  [PASS]
+  Input   : Customer A (1000) sends 100
+  Expected: true
+  Actual  : true
+
+T06  Insufficient balance  [PASS]
+  Input   : Merchant C (200) sends 201
+  Expected: REJECTED: insufficient balance: Merchant C has 200 units but wants to send 201
+  Actual  : REJECTED: insufficient balance: Merchant C has 200 units but wants to send 201
+
+T07  Same payment while the first is waiting  [PASS]
+  Input   : submit TX-1 again
+  Expected: REJECTED: transaction TX-1 was already applied
+  Actual  : REJECTED: transaction TX-1 was already applied
+
+T08  Waiting payments count against the balance  [PASS]
+  Input   : Customer A sends 901 more
+  Expected: false
+  Actual  : false
+
+T09  Zero amount  [PASS]
+  Input   : amount 0
+  Expected: false
+  Actual  : false
+
+T10  Empty receiver  [PASS]
+  Input   : receiver is empty
+  Expected: false
+  Actual  : false
+
+T11  User pretends to be SYSTEM  [PASS]
+  Input   : SYSTEM sends 10 to Customer A
+  Expected: false
+  Actual  : false
+
+T12  Replay of a payment in a later block  [PASS]
+  Input   : TX-1 again in block 2
+  Expected: REJECTED: block 2: transaction TX-1 was already applied
+  Actual  : REJECTED: block 2: transaction TX-1 was already applied
+
+T13  Rejected block does not change the ledger  [PASS]
+  Input   : balance of Customer A after T12
+  Expected: 900
+  Actual  : 900
+
+T14  Block without real proof of work  [PASS]
+  Input   : correct hash, but not mined
+  Expected: REJECTED: block 1: hash does not meet difficulty 5
+  Actual  : REJECTED: block 1: hash does not meet difficulty 5
+
+T15  Wrong previous hash  [PASS]
+  Input   : previous hash is ffff...
+  Expected: REJECTED: block 1: previous-hash link is broken
+  Actual  : REJECTED: block 1: previous-hash link is broken
+
+T16  Miner takes too much reward  [PASS]
+  Input   : reward of 9999 units
+  Expected: false
+  Actual  : false
+
+T17  Changed payment in an old block  [PASS]
+  Input   : TX-1 in block 1 changed from 100 to 700
+  Expected: REJECTED: block 1: content was changed, the recalculated hash does not match
+  Actual  : REJECTED: block 1: content was changed, the recalculated hash does not match
+
+T18  Changed block is mined again  [PASS]
+  Input   : only block 1 is mined again
+  Expected: REJECTED: block 2: previous-hash link is broken
+  Actual  : REJECTED: block 2: previous-hash link is broken
+
+T19  Shorter chain with more work wins  [PASS]
+  Input   : own work 768, other work 4096
+  Expected: ACCEPTED: work 4096 is more than own work 768, switch chain
+  Actual  : ACCEPTED: work 4096 is more than own work 768, switch chain
+
+T20  Payments of the losing chain wait again  [PASS]
+  Input   : TX-1 is in both chains, TX-2 and TX-3 are not
+  Expected: [TX-2, TX-3]
+  Actual  : [TX-2, TX-3]
+
+T21  Equal work keeps the first chain  [PASS]
+  Input   : same chain is received again
+  Expected: false
+  Actual  : false
+
+T22  Invalid chain loses, even with more work  [PASS]
+  Input   : 3 blocks of difficulty 3, block 2 changed
+  Expected: false
+  Actual  : false
+
+T23  Average attempts increase with difficulty  [PASS]
+  Input   : difficulty 2, 3 and 4, 10 runs each
+  Expected: true
+  Actual  : true
+
+T24  Experiment is repeatable  [PASS]
+  Input   : run it twice and compare average attempts
+  Expected: [236, 3364, 59220]
+  Actual  : [236, 3364, 59220]
+
+T25  Block with the real computer time is accepted  [PASS]
+  Input   : timestamp = now
+  Expected: true
+  Actual  : true
+
+RESULT: 25 passed, 0 failed

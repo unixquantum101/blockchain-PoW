@@ -1,0 +1,14 @@
+
+==============================================================================
+SCENARIO B: Increase the difficulty and compare
+==============================================================================
+  Each extra leading zero should need about 16 times more attempts.
+  Mining 20 blocks at each difficulty, please wait...
+
+  Difficulty  Runs     Expected        Min      Average          Max  Avg time ms
+  2             20          256         11          285          771         0.06
+  3             20        4,096        111        3,459       14,372         0.69
+  4             20       65,536     10,887       62,069      191,093        10.13
+  5             20    1,048,576    117,403      959,862    3,655,502       147.75
+
+  Expected = 16^difficulty. Attempts repeat in every run, the time does not.
